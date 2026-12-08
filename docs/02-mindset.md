@@ -49,12 +49,13 @@ that the happy path works.
 - Never paste secrets, tokens or real personal data into any prompt.
 
 ## 9. Keep a "confusion list"
-When something doesn't make sense, write it at the bottom of that week's summary note instead of
-moving on and forgetting. Clear the list before the week ends.
+When something doesn't make sense, write it at the bottom of that day's summary note instead of
+moving on and forgetting. Clear the list before the next phase starts.
 
-## 10. Consistency beats intensity
-Two focused hours every day beats a 12-hour weekend. Concurrency, transactions and Kafka need time to
-settle in your head. Stop each session at a point where you know what the next step is.
+## 10. Fast, but not exhausted
+You want to move fast, and that's fine, but tired hours produce code you can't explain. Work in
+focused blocks with breaks and sleep properly: concurrency, transactions and Kafka need time to settle
+in your head. Stop each session at a point where you know what the next step is.
 
 ## 11. Commit like a professional
 Small commits, clear messages (`feat(wallet): add balance endpoint with cache-aside`), no secrets,

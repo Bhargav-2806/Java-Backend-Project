@@ -6,3 +6,4 @@ reviewed and validated it. Never paste secrets, tokens or real personal data int
 | Date | Task | What AI did | My review / validation | Changes I made |
 |------|------|-------------|------------------------|----------------|
 | 2026-12-08 | Week 0 planning | Claude drafted the planning pack (plan, mindset, prerequisites, folder structure, first-draft diagrams, rules checklist) from the assignment document | _To fill in: read each file, checked plan against section 7 and deliverables against section 8_ | _To fill in_ |
+| 2026-12-08 | Plan update | Claude compressed the plan to a 14-day sprint, recorded my answers, and wrote the currency/Keycloak decision note | _To fill in_ | _To fill in_ |

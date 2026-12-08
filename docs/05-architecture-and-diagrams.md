@@ -152,7 +152,7 @@ erDiagram
     }
     daily_limit_usage {
         uuid wallet_id PK, FK
-        date usage_date PK "Asia/Manila business day"
+        date usage_date PK "Asia/Kolkata business day"
         numeric used_amount "19,2 CHECK >= 0"
         timestamptz updated_at
     }

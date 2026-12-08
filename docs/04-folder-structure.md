@@ -9,7 +9,7 @@ Why not the classic `controller/ service/ repository/` folders at the top? Becau
 each of those folders would hold a mix of unrelated classes, and nothing would stop `notification` code
 from reaching straight into `ledger` tables. Package-by-module makes boundaries visible and testable.
 
-## Full layout (target by week 8)
+## Full layout (target by Day 14)
 
 ```text
 Java_Project/                          ← git repository root
@@ -19,7 +19,7 @@ Java_Project/                          ← git repository root
 ├── .gitignore                         ← keeps target/, .idea/, .env out of git
 ├── .env.example                       ← variable NAMES only, no real secrets
 ├── docker-compose.yml                 ← local Postgres, Kafka, Kafka UI, Redis, Keycloak
-├── Dockerfile                         ← (week 7) packages the app
+├── Dockerfile                         ← (Day 12–13) packages the app
 │
 ├── src/main/java/com/bhargav/wallet/
 │   ├── WalletApplication.java         ← Spring Boot entry point
@@ -43,7 +43,7 @@ Java_Project/                          ← git repository root
 │   ├── notification/                  ← MODULE: Kafka consumer → notification records (inbox dedup)
 │   │   └── api/ application/ domain/ infrastructure/
 │   │
-│   ├── provider/                      ← simulated external funding provider (week 5, resilience)
+│   ├── provider/                      ← simulated external funding provider (Day 10, resilience)
 │   │
 │   └── shared/                        ← cross-cutting code used by all modules
 │       ├── error/                     ←   @RestControllerAdvice, ErrorResponse, error codes
@@ -59,7 +59,7 @@ Java_Project/                          ← git repository root
 ├── src/main/resources/
 │   ├── application.yml                ← common config
 │   ├── application-local.yml          ← local profile (Docker Compose hosts)
-│   ├── application-aws.yml            ← (week 7)
+│   ├── application-aws.yml            ← (Day 12–13)
 │   └── db/migration/                  ← Flyway: V1__create_customer.sql, V2__..., never edited once applied
 │       └── seed/                      ← synthetic seed data (local profile only)
 │
@@ -73,7 +73,7 @@ Java_Project/                          ← git repository root
 ├── docs/
 │   ├── 00-START-HERE.md … 06-rules-checklist.md   ← planning files (this pack)
 │   ├── ai-usage-log.md                ← required deliverable
-│   ├── study/                         ← ONE study note per task (W2-01-..., W2-02-...)
+│   ├── study/                         ← ONE study note per task (D03-01-..., D04-01-...)
 │   ├── design/                        ← BRD, HLD, LLD, backlog, redis design
 │   ├── database/                      ← ERD, data dictionary, queries/locking, query plans, migration guide
 │   ├── api/                           ← API contract, error codes, Postman collection export
@@ -84,8 +84,8 @@ Java_Project/                          ← git repository root
 │
 ├── postman/                           ← wallet.postman_collection.json + environment (no secrets)
 ├── perf/                              ← k6 load-test scripts
-├── infra/terraform/                   ← (week 7) AWS infrastructure as code
-└── .github/workflows/ci.yml           ← (week 7) GitHub Actions pipeline
+├── infra/terraform/                   ← (Day 12–13) AWS infrastructure as code
+└── .github/workflows/ci.yml           ← (Day 12–13) GitHub Actions pipeline
 ```
 
 ## What each layer inside a module does
@@ -104,8 +104,10 @@ Java_Project/                          ← git repository root
 - `ledger` calls `wallet` (lock + update balance) and `limit` (consume daily limit) inside one DB transaction.
 - `shared` depends on nothing in the modules.
 
-Later (week 6) we can add an **ArchUnit** test that fails the build if a rule above is broken.
+Later (Day 11) we can add an **ArchUnit** test that fails the build if a rule above is broken.
 
 ## Package name
-`com.bhargav.wallet` is a placeholder. If you'd like another (for example your GitHub username),
-tell me before week 2; changing it later is annoying.
+`com.walletforge.walletbackend` — confirmed (a neutral name, not tied to your own name). This is also
+the **Group Id** / root package you'll enter in Spring Initializr on Day 3 (see
+`01-project-plan.md`, Day 3). Note it's deliberately different from the `wallet` *module* name inside it
+(`com.walletforge.walletbackend.wallet`), so the project name and the module name never collide.

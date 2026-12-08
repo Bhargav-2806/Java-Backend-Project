@@ -1,8 +1,8 @@
 # 06 · Rules and Deliverables Checklist
 
 Every requirement from *Java_Backend_Deep_Dive_7_Individual_Project_Assignments.docx* that applies to
-project 3.1, as tick boxes. The **Wk** column says the week we plan to finish it. At the start of each
-week, read the rows for that week; at the end, tick what's done and link the evidence.
+project 3.1, as tick boxes. The **Wk** column is the *phase* (1–8) in `01-project-plan.md`; phase N = the assignment's week N, now done in days. At the start of each
+phase, read the rows for that phase; at the end, tick what's done and link the evidence.
 
 Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 

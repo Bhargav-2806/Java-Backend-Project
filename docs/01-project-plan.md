@@ -1,177 +1,184 @@
-# 01 · Project Plan (8 weeks)
+# 01 · Project Plan (2-week sprint)
 
-This plan follows section 7 of the assignment ("Eight-week backend execution plan") week for week. Each
-week lists **what we build**, **the vertical slices**, the **study notes** it produces and the **exit
-evidence** the assignment demands. A week is "done" only when its exit evidence exists.
+You want to finish in 1–2 weeks. This plan squeezes the assignment's 8-week timeline (section 7) into
+**14 working days** without dropping any graded item. Each "phase" below is one of the original 8 weeks,
+so the order and the exit evidence stay exactly as the document wants them.
+
+## Be honest with yourself about the pace
+- 14 days means roughly **8–10 focused hours a day**. The assignment expects 8 weeks; we're compressing
+  the *building*, not the *understanding*.
+- The rubric fails you for code you can't explain, no matter how fast it was written. So the
+  "explain back" step is never skipped. If a day overruns, we push the plan by a day; we don't skip
+  correctness, security or explanation.
+- A realistic finish is **14–18 days**. That's still very fast.
 
 ## How every working session runs
 
-1. **Pick one slice** from the week (small enough to finish in 1–3 sessions).
-2. **Explain first:** I explain the concept in plain words; you say it back in your own words.
+1. **Pick one slice** from today's list.
+2. **Explain first:** I explain the concept; you say it back in your own words.
 3. **Build the slice** through every layer: migration → entity → repository → service → controller → DTOs → tests.
-4. **Run it:** tests green + hit the endpoint in Postman.
-5. **Explain back:** you explain the code to me as if I were the reviewer. Anything you can't explain, we revisit.
-6. **Write the study note** in `docs/study/` and update `ai-usage-log.md`.
-7. **Commit** with a clear message (only after you've approved git setup).
+4. **Run it:** tests green + call the endpoint in Postman.
+5. **Explain back:** you explain the code to me as if I were the reviewer. If you can't, we revisit.
+6. **Study note** in `docs/study/` (named `Dxx-NN-short-name.md`) + one line in `ai-usage-log.md`.
+7. **Commit and push** to GitHub (after you give the go-ahead for git setup).
 
 ```mermaid
 flowchart LR
     A[Pick slice] --> B[Learn concept] --> C[Build all layers] --> D[Test + Postman]
-    D --> E[You explain it back] --> F[Study note + AI log] --> G[Commit]
+    D --> E[You explain it back] --> F[Study note + AI log] --> G[Commit + push]
     E -- "can't explain yet" --> B
+```
+
+## Overview
+
+```mermaid
+gantt
+    title Digital Wallet backend — 14-day sprint
+    dateFormat  X
+    axisFormat  Day %s
+    section Design
+    Phase 1 Design pack            :d1, 0, 2
+    section Build
+    Phase 2 Core Java/Spring       :d2, 2, 5
+    Phase 3 Security + correctness :d3, 5, 7
+    Phase 4 Kafka + Redis          :d4, 7, 9
+    Phase 5 Resilience + recon     :d5, 9, 10
+    section Prove
+    Phase 6 Quality + performance  :d6, 10, 11
+    Phase 7 AWS + CI/CD            :d7, 11, 13
+    Phase 8 Hardening + demo       :d8, 13, 14
 ```
 
 ---
 
-## Week 1 · Design (no code)
-
-**Goal:** an approved design pack and a backlog. Reviewers grade this, and every later week depends on it.
+## Day 1–2 · Phase 1: Design (no code)
 
 | Day | Task | Output file |
 |-----|------|-------------|
-| 1 | Install & verify prerequisites; create GitHub repo (with your go-ahead) | `03-prerequisites.md` ticked |
-| 1 | Business analysis: actors (Customer, Operations, Admin), user stories, acceptance criteria | `docs/design/business-requirements.md` |
-| 2 | Domain model and module boundaries; why a modular monolith | `docs/design/high-level-design.md` |
-| 2 | Transfer lifecycle (state machine), top-up, reversal, limit rules, rounding rules | `docs/design/low-level-design.md` |
-| 3 | Conceptual → logical → physical ERD; normalization (1NF/2NF/3NF) decisions | `docs/database/erd.md` |
-| 3–4 | Data dictionary for all 10+ tables; constraints; indexes with the query each supports | `docs/database/data-dictionary.md` |
-| 4 | Top-5 SQL queries; transaction boundaries, isolation, locking per critical operation | `docs/database/queries-and-locking.md` |
-| 5 | API contract for all 8 endpoints (purpose, role, request/response DTO, validation, status, errors, idempotency, sample) | `docs/api/api-contract.md` |
-| 5 | Error body contract (timestamp, errorCode, message, path, correlationId, fieldErrors) + error code catalogue | `docs/api/error-codes.md` |
-| 6 | Kafka event catalogue: 8 events, versioned JSON schemas, key, producer, consumer, retry, DLQ, dedup | `docs/events/event-catalogue.md` |
-| 6 | Redis design: what we cache and why, keys, TTL, invalidation | `docs/design/redis-design.md` |
-| 7 | Sequence diagrams for every flow; backlog for weeks 2–8; review against `06-rules-checklist.md` | `docs/design/backlog.md` |
+| 1 | Verify prerequisites; git setup + first push (with your go-ahead) | `03-prerequisites.md` ticked |
+| 1 | Business requirements: actors (Customer, Operations, Admin), user stories, acceptance criteria | `docs/design/business-requirements.md` |
+| 1 | High-level design (modules, why a modular monolith) + low-level design (state machine, top-up, reversal, limit and rounding rules) | `docs/design/high-level-design.md`, `low-level-design.md` |
+| 1 | ERD (conceptual → logical → physical), normalization notes | `docs/database/erd.md` |
+| 2 | Data dictionary, constraints, indexes (with the query each one serves), top-5 SQL, locking per operation | `docs/database/data-dictionary.md`, `queries-and-locking.md` |
+| 2 | API contract for all 8 endpoints + error body + error code catalogue | `docs/api/api-contract.md`, `error-codes.md` |
+| 2 | Kafka event catalogue (8 events, JSON schemas, keys, retry, DLQ, dedup) + Redis design | `docs/events/event-catalogue.md`, `docs/design/redis-design.md` |
+| 2 | **Design review together** against `06-rules-checklist.md`; backlog | `docs/design/backlog.md` |
 
-**Exit evidence:** design pack reviewed (by you, and your lead if there is one) + backlog.
+**Exit:** design pack reviewed by you and me.
 
----
+## Day 3–5 · Phase 2: Core Java / Spring
 
-## Week 2 · Core Java / Spring
+### Starting point: Spring Initializr
 
-**Goal:** runnable APIs, migrations, unit tests. No security yet (we add it in week 3).
+Good instinct — the standard way to start any Spring Boot project is [start.spring.io](https://start.spring.io),
+not an empty folder. It generates the `pom.xml`, the Maven Wrapper and the entry-point class for you, so
+you avoid typo-prone boilerplate. On Day 3, generate the project with exactly these settings:
 
-Slices, in order:
-1. **Skeleton** — Spring Boot project, Maven wrapper, `docker-compose.yml` with PostgreSQL, Flyway
-   baseline migration, health endpoint, global `@RestControllerAdvice` with the error contract,
-   correlation-id filter.
-2. **Create customer** — `POST /api/v1/customers` (+ KYC status simulation, eligibility rules).
-3. **Create wallet** — `POST /api/v1/wallets` (one wallet per customer per currency, unique constraint).
-4. **Balance view** — `GET /api/v1/wallets/{walletId}/balance`.
-5. **Top-up (simulated)** — `POST /api/v1/wallets/{walletId}/top-ups`: writes a `transaction` + ledger
-   entries (credit wallet, debit the system "funding" account) and updates the balance in one transaction.
-6. **Transfer (happy path)** — `POST /api/v1/transfers` + `GET /api/v1/transfers/{id}`, ledger-first,
-   balanced entries, BigDecimal scale 2 with `RoundingMode.HALF_EVEN`.
-7. **Transaction history** — `GET /api/v1/transactions` with pagination, sorting and filtering.
+| Field | Value |
+|---|---|
+| Project | **Maven** |
+| Language | **Java** |
+| Spring Boot | the latest **4.1.x** stable release |
+| Group | `com.walletforge` |
+| Artifact | `wallet-backend` |
+| Name | `wallet-backend` |
+| Package name | `com.walletforge.walletbackend` |
+| Packaging | **Jar** |
+| Java | **21** |
 
-Java depth shown this week: records for DTOs, sealed interface for transfer outcomes, enums + switch
-expressions for status, immutability of ledger entries, `BigDecimal` and `java.time`.
+Dependencies to add (we add Kafka, Security and Resilience4j in later days, not now, so today's build
+stays simple and easy to run):
+- Spring Web
+- Spring Data JPA
+- PostgreSQL Driver
+- Validation
+- Flyway Migration
+- Spring Boot Actuator (health endpoint, useful from day one)
+- (optional) Spring Boot DevTools — auto-restart on save, convenient but not required
 
-**Exit evidence:** APIs run from Postman, migrations build an empty DB, unit tests pass.
+We deliberately **skip Lombok**: writing constructors and using Java records ourselves is more lines,
+but every line is something you can explain, which matters more here than typing speed.
 
----
+Download the zip, unzip it into `/Users/bhargav/Java_Project`, open it in IntelliJ, and that's the
+skeleton. From there we add:
 
-## Week 3 · Security and data correctness
+| Day | Slices |
+|-----|--------|
+| 3 | Generate the project as above; `docker-compose.yml` (Postgres, Kafka, Redis, Keycloak); Flyway migrations for all tables; seed data; global error handler; correlation-id filter; OpenAPI (springdoc). Slice: **create customer** (+ KYC simulation). |
+| 4 | **Create wallet**, **balance view**, **top-up** (system wallet ↔ customer wallet, balanced entries, `Money` record, BigDecimal rules) |
+| 5 | **Transfer (ledger-first, happy path)**, **get transfer**, **transaction history** (pagination, sorting, filtering). Unit tests for all. |
 
-1. **JWT resource server** (Keycloak or simulator): validate signature, issuer, audience, expiry.
-2. **Roles:** `CUSTOMER`, `OPERATIONS`, `ADMIN`; **object-level authorization** (a customer can only see their own wallet).
-3. **Concurrency lab (4.1):** a test firing 20+ concurrent debits at one wallet. First show the wrong
-   result (lost update / negative balance), then fix it with **pessimistic locking** (`SELECT ... FOR
-   UPDATE`, wallets locked in id order) and a DB `CHECK (balance >= 0)` as the last line of defence.
-4. **Idempotency lab (4.2):** `Idempotency-Key` header on top-ups and transfers; store key + request
-   hash + status + response; same key + same body = original response; same key + different body = 422;
-   still processing = 409.
-5. **Daily limits without races:** `wallet_limit` usage row updated atomically
-   (`UPDATE ... SET used = used + :amt WHERE used + :amt <= daily_limit`) in the same transaction as the debit.
-6. **Reversal:** `POST /api/v1/transfers/{id}/reverse` creates *new* opposite ledger entries (never edits old ones).
-7. **Audit trail:** `audit_log` rows + `created_by/updated_by` columns.
-8. **Failure drill:** "failure after debit but before credit" → whole DB transaction rolls back; transfer ends `FAILED`, never `COMPLETED`.
+**Exit:** all core APIs work in Postman; migrations build an empty DB; unit tests pass.
 
-**Exit evidence:** security tests (valid/expired/malformed/wrong issuer/wrong audience/wrong role/other
-user's wallet), concurrency test, rollback demonstration.
+## Day 6–7 · Phase 3: Security and data correctness
 
----
+| Day | Slices |
+|-----|--------|
+| 6 | Keycloak realm (exported to file) + JWT resource server (signature, issuer, audience, expiry); roles CUSTOMER/OPERATIONS/ADMIN; object-level authorization; security tests for every bad-token case |
+| 6 | **Concurrency lab:** 20+ concurrent debits — show the bug, then fix with ordered `SELECT … FOR UPDATE` + `CHECK (balance >= 0)` |
+| 7 | **Idempotency lab:** `Idempotency-Key` with request hash, stored response, 409 in-progress, 422 different body, concurrent duplicates |
+| 7 | **Daily limits** (atomic conditional upsert), **reversal**, audit log, "failure after debit before credit" rollback drill |
 
-## Week 4 · Kafka and Redis
+**Exit:** security tests, concurrency test, rollback demo.
 
-1. Kafka + Kafka UI in Docker Compose.
-2. **Transactional outbox (4.3):** write `outbox_event` in the same DB transaction as the business change;
-   a scheduled publisher sends pending rows and marks them `SENT`. Demonstrate the dual-write problem first.
-3. Publish the 8 events: `WalletCreated, FundsAdded, TransferInitiated, TransferDebited, TransferCredited, TransferCompleted, TransferFailed, TransferReversed`. Key = `walletId` (or `transferId` for transfer events) for ordering.
-4. **Notification module** consumes events → `notification` records; **inbox table** (`processed_event`) for dedup.
-5. Retry with bounded attempts + **dead-letter topic**; replay procedure.
-6. Demonstrate duplicate Kafka event (no duplicate notification) and consumer restart/offset behaviour.
-7. **Redis cache-aside** for the balance view (or customer profile/limit config): hit, miss, DB fallback,
-   TTL, invalidation after every write, behaviour when Redis is down. Postgres stays the source of truth.
-8. Optional: Redis-based rate limiting for the transfer endpoint (covers 4.4 abuse protection).
+## Day 8–9 · Phase 4: Kafka and Redis
 
-**Exit evidence:** end-to-end event flow, duplicate + failure/replay demo, cache tests.
+| Day | Slices |
+|-----|--------|
+| 8 | Show the dual-write problem; **transactional outbox** + publisher; publish all 8 events with correlation id |
+| 8 | **Notification consumer** + inbox dedup; retry + **dead-letter topic**; duplicate event and restart/offset demos |
+| 9 | **Redis cache-aside** for balance (TTL, evict on write, Redis-down fallback); Redis rate limit on transfers; Kafka + Redis tests (Testcontainers) |
 
----
+**Exit:** end-to-end event flow, duplicate/failure/replay demo, cache tests.
 
-## Week 5 · Integrations and resilience
+## Day 10 · Phase 5: Resilience and reconciliation
 
-1. **Simulated external provider** for top-ups (e.g. a fake "bank/card funding provider" with
-   configurable latency and error rate) behind an interface (adapter pattern).
-2. Resilience4j: **timeout, retry with exponential backoff + jitter (transient errors only), circuit
-   breaker (closed/open/half-open), bulkhead**.
-3. Safe fallback: top-up becomes `PENDING`/`UNKNOWN`, never a fake success.
-4. **Reconciliation job:** scheduled job comparing `wallet.balance` with `SUM(credits) - SUM(debits)`
-   from `ledger_entry`; mismatches recorded and alerted. Also checks every completed transfer is balanced.
-5. Compensation for multi-step flows (reversal as compensation).
+- Simulated funding provider (configurable delay/errors) behind an interface.
+- Resilience4j timeout, retry (backoff + jitter), circuit breaker, bulkhead; `PENDING` fallback + recovery job.
+- **Reconciliation job** (balance vs ledger, balanced transactions) + `reconciliation_result`.
 
-**Exit evidence:** failure simulation results, integration tests with Testcontainers.
+**Exit:** failure simulation results + integration tests.
 
----
+## Day 11 · Phase 6: Quality and performance
 
-## Week 6 · Quality and performance
+- Fill test gaps; JaCoCo coverage; dependency scan; fix/document findings.
+- Seed big synthetic data; **2× EXPLAIN ANALYZE** tuning; find and fix an **N+1**.
+- k6 load test on 3 APIs (p50/p95/p99, errors, CPU, heap, DB pool); Hikari pool sizing.
+- JVM lab: heap dump, thread dump, GC log; virtual vs platform threads note.
 
-1. Fill test gaps: unit, repository, integration, security, Kafka, resilience, concurrency.
-2. Coverage report (JaCoCo), static analysis, dependency scan (OWASP Dependency-Check or Trivy).
-3. Seed large synthetic data; **two `EXPLAIN ANALYZE` tuning exercises** (e.g. transaction history, reconciliation sum).
-4. Find and fix an **N+1** problem (fetch join / entity graph / projection).
-5. Load test 3 APIs (k6 or Gatling): throughput, p50/p95/p99, error rate, CPU, heap, DB pool.
-6. JVM lab: take a heap dump, thread dump, GC log; virtual vs platform threads note.
-7. Connection pool sizing (HikariCP) and pool-exhaustion experiment.
+**Exit:** test reports, performance baseline, tuning notes.
 
-**Exit evidence:** test reports, performance baseline, tuning notes.
+## Day 12–13 · Phase 7: AWS and CI/CD
 
----
+- **Billing alarm first.** Dockerfile; GitHub Actions (build, test, scan, image, deploy).
+- Terraform: VPC, security groups, IAM, ECS Fargate, RDS, ElastiCache (or local), Secrets Manager; MSK only
+  if available, else local Kafka + documented architecture.
+- CloudWatch logs/metrics/alarms, rolling deploy + rollback, backward-compatible migration.
+- GitHub Actions authenticates to AWS with **OIDC** (no stored keys). The repo is public, so an AWS key
+  in it would be found and abused within minutes.
+- `terraform destroy` at the end of each session to avoid charges.
 
-## Week 7 · AWS and CI/CD (no Kubernetes)
+**Exit:** deployment evidence, pipeline run, infra code, rollback plan.
 
-1. Dockerfile (multi-stage) for the app.
-2. **GitHub Actions:** checkout → build → tests → static analysis → dependency scan → image → deploy.
-3. **Terraform:** VPC, security groups, IAM roles, ECS Fargate (or EC2), RDS PostgreSQL, ElastiCache
-   (or local), Secrets Manager. Kafka: MSK only if available, else local + documented architecture.
-4. CloudWatch logs, metrics, alarms; health checks; rolling deploy + rollback demonstration.
-5. Backward-compatible Flyway migration during a release.
-6. **Cost safety:** billing alarm first, `terraform destroy` after each practice session.
+## Day 14 · Phase 8: Hardening and demo
 
-**Exit evidence:** deployment evidence, pipeline run, infrastructure code, rollback plan.
+- Runbooks + **3 incident simulations with RCAs**; README + known limitations; finish AI log.
+- Final pass on `06-rules-checklist.md`.
+- Rehearse the **16 demo questions** out loud; record the demo.
+
+**Exit:** release tag + signed-off deliverables.
 
 ---
 
-## Week 8 · Hardening and review
-
-1. Fix defects; final pass over `06-rules-checklist.md`.
-2. Runbooks (Kafka DLQ replay, Redis outage, DB pool exhaustion, provider outage, bad release).
-3. **Three incident simulations + RCA documents.**
-4. README, known limitations, AI usage log final review.
-5. Rehearse all **16 demo questions** (section 10) out loud, twice; record the demo.
-
-**Exit evidence:** release candidate tag + signed-off deliverables.
-
----
-
-## Weekly rhythm
+## Daily rhythm
 
 | When | What |
 |------|------|
-| Start of week | Re-read this week's section + the matching part of `06-rules-checklist.md` |
-| Every session | One slice → explain back → study note → AI log |
-| End of week | Check exit evidence exists; write `docs/study/Wx-00-week-summary.md` (what you learned, what's still unclear) |
+| Start of day | Re-read today's section + matching rows in `06-rules-checklist.md` |
+| Each slice | Build → test → explain back → study note → commit |
+| End of day | `docs/study/Dxx-00-day-summary.md`: what I learned, what's still unclear (the "confusion list") |
 
-## If you fall behind
-
-Do not skip a week's *correctness* items (locking, idempotency, ledger balance, security). Those are
-"critical failures" in the rubric. Trim polish instead (e.g. fewer Postman examples, simpler Terraform).
+## If a day overruns
+Move the remaining slices to the next day and push the end date. Never trim locking, idempotency,
+ledger balance, security or explanation; those are "critical failures" in the rubric. Trim polish
+instead (fewer Postman examples, simpler dashboards).

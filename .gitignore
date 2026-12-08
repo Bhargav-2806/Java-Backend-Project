@@ -1,0 +1,25 @@
+# Build output
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+
+# Secrets: NEVER commit real values. Commit .env.example with variable names only.
+.env
+*.env
+!.env.example
+*.pem
+*.key
+
+# Terraform state can contain secrets
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars

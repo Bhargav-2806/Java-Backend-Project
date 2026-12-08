@@ -1,8 +1,8 @@
-# Wx-NN · <Task name>
+# Dxx-NN · <Task name>
 
-> Copy this file for every task. Name it `W<week>-<number>-<short-name>.md`, e.g. `W2-03-create-wallet.md`.
+> Copy this file for every task. Name it `D<day>-<number>-<short-name>.md`, e.g. `D04-01-create-wallet.md`.
 
-**Date:** YYYY-MM-DD · **Week:** x · **Checklist items covered:** (link rows in `06-rules-checklist.md`)
+**Date:** YYYY-MM-DD · **Day:** x · **Checklist items covered:** (link rows in `06-rules-checklist.md`)
 
 ## 1. What we built (2–3 sentences)
 
