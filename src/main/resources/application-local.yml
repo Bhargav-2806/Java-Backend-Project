@@ -1,0 +1,19 @@
+# Activated with --spring.profiles.active=local (or SPRING_PROFILES_ACTIVE=local).
+# Points at the containers started by docker-compose.yml. Never used in docs/application-aws.yml
+# (added Day 12-13), which points at RDS/ElastiCache/MSK instead.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:walletdb}
+    username: ${DB_USERNAME:wallet_app}
+    password: ${DB_PASSWORD:wallet_app_password}
+  flyway:
+    # Schema migrations (committed, never edited once applied) plus synthetic seed data
+    # (local profile only — see docs/database/data-dictionary.md "Seed data").
+    locations: classpath:db/migration,classpath:db/migration/seed
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.walletforge.walletbackend: DEBUG

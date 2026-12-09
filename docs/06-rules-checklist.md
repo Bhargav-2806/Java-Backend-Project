@@ -10,12 +10,12 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 
 | ✔ | Rule |
 |---|------|
-| ☐ | Java 17 or 21 + Spring Boot; can explain Java 8/11 compatibility differences |
-| ☐ | Maven or Gradle, PostgreSQL, JUnit 5, Mockito |
-| ☐ | Spring MVC, Spring Data JPA, Hibernate, Spring Security, Bean Validation |
+| ☑ | Java 17 or 21 + Spring Boot; can explain Java 8/11 compatibility differences — `pom.xml` (Java 21, Spring Boot 4.1.3) |
+| ☑ | Maven or Gradle, PostgreSQL, JUnit 5, Mockito — `pom.xml`; `CustomerServiceTest`/`CustomerControllerTest` |
+| ◐ | Spring MVC, Spring Data JPA, Hibernate, Spring Security, Bean Validation — MVC/JPA/Hibernate/Validation in use since Day 3; Spring Security is Day 6 |
 | ☐ | Kafka for domain events; Redis for a *justified* cache/short-lived use |
 | ☐ | OAuth2/JWT validation, RBAC, idempotency, transaction boundaries, resilience |
-| ☐ | Flyway for **every** schema change |
+| ☑ | Flyway for **every** schema change — `src/main/resources/db/migration/V1`–`V13` |
 | ☐ | Backend API only; no frontend |
 | ☐ | No Kubernetes / Helm / Argo CD |
 | ☐ | Synthetic data and simulated providers only |
@@ -27,9 +27,9 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 
 | ✔ | Requirement | Wk |
 |---|-------------|----|
-| ☐ | Modules: Customer, Wallet, Ledger/Transaction, Limit, Notification — each with validation, persistence, authorization, audit, tests | 2–4 |
-| ☐ | Tables: customer, wallet, wallet_limit, transfer, transaction, ledger_entry, idempotency_record, outbox_event, notification, audit_log (+ added tables documented) | 1–2 |
-| ☐ | `POST /api/v1/customers` | 2 |
+| ◐ | Modules: Customer, Wallet, Ledger/Transaction, Limit, Notification — each with validation, persistence, authorization, audit, tests | 2–4 |
+| ☑ | Tables: customer, wallet, wallet_limit, transfer, transaction, ledger_entry, idempotency_record, outbox_event, notification, audit_log (+ added tables documented) — `src/main/resources/db/migration/V1`–`V12`, `reconciliation_result` in `V12` | 1–2 |
+| ☑ | `POST /api/v1/customers` — `CustomerController` | 2 |
 | ☐ | `POST /api/v1/wallets` | 2 |
 | ☐ | `GET /api/v1/wallets/{walletId}/balance` | 2 |
 | ☐ | `POST /api/v1/wallets/{walletId}/top-ups` | 2 |
@@ -75,23 +75,23 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 | ✔ | Item | Wk |
 |---|------|----|
 | ☐ | Java depth shown in project code: OOP/SOLID, collections, generics, streams, exceptions, concurrency, JVM, records/sealed/pattern matching/switch/virtual threads, java.time + BigDecimal, Jackson | 2–6 |
-| ☐ | Layered architecture, thin controllers, DTOs (no entities in APIs), constructor injection | 2 |
+| ☑ | Layered architecture, thin controllers, DTOs (no entities in APIs), constructor injection | 2 |
 | ☐ | Validated `@ConfigurationProperties`; profiles only for environment config | 2 |
-| ☐ | `@RestControllerAdvice` with error body: timestamp, errorCode, message, path, correlationId, fieldErrors | 2 |
+| ☑ | `@RestControllerAdvice` with error body: timestamp, errorCode, message, path, correlationId, fieldErrors — `GlobalExceptionHandler` | 2 |
 | ☐ | Transaction propagation/isolation/rollback explained | 3 |
-| ☐ | Versioned API, correct methods/status codes, pagination/sorting/filtering | 2 |
-| ☐ | Correlation ID propagated through HTTP and Kafka | 2, 4 |
+| ◐ | Versioned API, correct methods/status codes, pagination/sorting/filtering — `/api/v1` + 201/400/404/409 in use; pagination is Day 5 | 2 |
+| ◐ | Correlation ID propagated through HTTP and Kafka — `CorrelationIdFilter` (HTTP only so far; Kafka is Day 8) | 2, 4 |
 | ☐ | API timeout behaviour defined; no stack traces leaked | 2 |
-| ☐ | OpenAPI/Swagger + Postman collection | 2 |
+| ◐ | OpenAPI/Swagger + Postman collection — springdoc wired (`/swagger-ui.html`); Postman collection not started | 2 |
 | ☐ | ERD + data dictionary + constraints + indexes (with query and trade-off) + normalization notes | 1 |
 | ☐ | Top-5 sample SQL; query patterns for create/update/lookup/history/reporting/reconciliation | 1 |
-| ☐ | Audit columns + audit/history strategy | 1–3 |
+| ☑ | Audit columns + audit/history strategy — `created_at/updated_at/created_by/updated_by` on `customer`; `audit_log` table (`V11`) | 1–3 |
 | ☐ | JPA mappings explained (fetch, cascade, orphan removal, owning side) | 2 |
 | ☐ | N+1 found and fixed | 6 |
 | ☐ | Race condition demonstrated and fixed | 3 |
 | ☐ | 2× EXPLAIN ANALYZE documented | 6 |
 | ☐ | Connection pool sizing + exhaustion symptoms | 6 |
-| ☐ | Synthetic seed data; repeatable local DB | 2 |
+| ☑ | Synthetic seed data; repeatable local DB — `db/migration/seed/V13__seed_local_data.sql`, local profile only | 2 |
 | ☐ | Backup/restore and data-retention notes | 1, 8 |
 | ☐ | Event envelope: eventId, eventType, aggregateId, eventTime, schemaVersion, correlationId | 4 |
 | ☐ | Meaningful keys, partitioning/ordering explained | 4 |
@@ -151,7 +151,7 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 | ☐ | 11. Unit/integration/API/security test reports | `docs/testing/` |
 | ☐ | 12. Performance results + SQL tuning evidence | `docs/testing/`, `docs/database/` |
 | ☐ | 13. JVM notes (heap, thread, GC) | `docs/jvm/` |
-| ☐ | 14. Dockerfile / local dependency setup | root |
+| ◐ | 14. Dockerfile / local dependency setup — `docker-compose.yml` done Day 3; `Dockerfile` itself is Day 12–13 | root |
 | ☐ | 15. Terraform + AWS evidence | `infra/terraform/` |
 | ☐ | 16. CI/CD pipeline + run evidence | `.github/workflows/` |
 | ☐ | 17. CloudWatch (or local) monitoring evidence | `docs/ops/` |

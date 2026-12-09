@@ -82,9 +82,8 @@ whatever the limit was at the moment, read fresh from `wallet_limit` on each che
 
 ## transaction
 
-> Note: `transaction` is a reserved-sounding word in SQL but valid as an identifier in PostgreSQL; the
-> migration will decide whether to keep this name or use `wallet_transaction` to avoid any ORM/tooling
-> friction — flagged in `erd.md` footnote.
+> Note: `transaction` sounds reserved but is a valid PostgreSQL identifier. **Day-2 design review:**
+> keeping this name, not renaming it — confirmed, no longer open.
 
 | Column | Type | Java type | Size | Null? | Default | Meaning | Example |
 |---|---|---|---|---|---|---|---|

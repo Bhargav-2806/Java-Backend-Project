@@ -39,11 +39,28 @@ operations creates a customer on someone's behalf — decided on Day 3 when we w
 **Response `201 Created`**
 ```json
 { "id": "b3f1...", "fullName": "Juan Dela Cruz", "email": "juan.delacruz@example.test",
-  "status": "ACTIVE", "kycStatus": "PENDING", "createdAt": "2026-12-08T09:00:00Z" }
+  "status": "ACTIVE", "kycStatus": "PENDING", "eligible": false, "createdAt": "2026-12-08T09:00:00Z" }
 ```
 **Errors:** `400` invalid fields · `409 EMAIL_ALREADY_EXISTS` / `PHONE_ALREADY_EXISTS`.
 **Idempotency:** not required (registration is naturally safe to retry — a repeat with the same unique
 email/phone fails with `409`, which is itself a safe, informative response).
+**Day-3 addition:** the response also carries `eligible` (`status == ACTIVE && kycStatus == VERIFIED`,
+LLD §2) so clients don't have to re-derive it from the other two fields.
+
+---
+
+## 1a. `POST /api/v1/customers/{customerId}/kyc-decision` (Day 3 addition — KYC simulation)
+**Purpose:** flip a customer's `kycStatus` with no real document check (LLD §2 "KYC simulation").
+Not one of the 8 graded endpoints in this contract — added because Day 3's plan explicitly asks for a
+KYC-simulation slice alongside customer creation. **Role:** none yet — Day 6 will restrict this to
+`OPERATIONS`/`ADMIN` once JWT + RBAC exist; until then it is open, by design, for local testing only.
+
+**Request**
+```json
+{ "kycStatus": "VERIFIED" }
+```
+**Response `200 OK`:** same shape as `POST /api/v1/customers`, with the new `kycStatus`/`eligible`.
+**Errors:** `400` invalid body · `404 CUSTOMER_NOT_FOUND`.
 
 ---
 
@@ -97,7 +114,7 @@ cache-aside pattern (see `docs/design/redis-design.md`), invalidated on every ba
 ```json
 { "transactionId": "1a2b...", "status": "PENDING" }
 ```
-**Errors:** `400` invalid amount · `403 FORBIDDEN` / `WALLET_NOT_ACTIVE` · `422 TOPUP_DECLINED`.
+**Errors:** `400` invalid amount · `403 FORBIDDEN` · `422 WALLET_NOT_ACTIVE` / `TOPUP_DECLINED`.
 **Idempotency:** **required.** Same key + same body replays the original response; same key + different
 body → `422 IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_BODY`; same key still processing → `409
 REQUEST_IN_PROGRESS`.
@@ -124,7 +141,8 @@ source wallet) or `OPERATIONS` (on a customer's behalf, logged in the audit trai
 `404 WALLET_NOT_FOUND` · `422 INSUFFICIENT_FUNDS` / `WALLET_NOT_ACTIVE` / `CURRENCY_MISMATCH` /
 `PER_TRANSACTION_LIMIT_EXCEEDED` / `DAILY_LIMIT_EXCEEDED`.
 **Idempotency:** **required**, same rules as top-up. This is the endpoint the idempotency lab and the
-20-concurrent-request concurrency lab both target.
+20-concurrent-request concurrency lab both target. **Also returns** `429 TOO_MANY_REQUESTS` if the
+Redis-backed rate limit (`docs/design/redis-design.md`) is exceeded.
 **Guarantee:** never returns `COMPLETED` unless both ledger sides are committed (see LLD §5).
 
 ---
@@ -173,8 +191,8 @@ relation to it at all — see `queries-and-locking.md` Query 2).
   "amount": "500.00", "currency": "PHP", "createdAt": "2026-12-08T09:20:00Z" }
 ```
 **Errors:** `403 FORBIDDEN` · `404 TRANSFER_NOT_FOUND` ·
-`409 TRANSFER_ALREADY_REVERSED` / `TRANSFER_NOT_COMPLETED` ·
-`422 INSUFFICIENT_FUNDS_FOR_REVERSAL`.
+`409 TRANSFER_ALREADY_REVERSED` ·
+`422 TRANSFER_NOT_COMPLETED` / `INSUFFICIENT_FUNDS_FOR_REVERSAL`.
 **Idempotency:** **required** (same `Idempotency-Key` rules — a retried reversal request must not create
 two reversal transfers; the `UNIQUE(reversal_of_transfer_id)` constraint is the final backstop even if the
 idempotency check were somehow bypassed).
@@ -193,6 +211,7 @@ idempotency check were somehow bypassed).
 | 404 | Resource doesn't exist, or (deliberately) caller has no relation to it |
 | 409 | Conflict: duplicate unique value, idempotency key in progress, already-reversed transfer |
 | 422 | Request is well-formed but violates a business rule (funds, limits, status, currency) |
+| 429 | Rate limit exceeded (transfer endpoint only, Redis-backed) |
 | 500 | Unexpected server error (never leaks a stack trace — see `error-codes.md`) |
 
 ## Postman collection (Day 3 onward)

@@ -61,7 +61,6 @@ generic `500 INTERNAL_ERROR` with a correlation id the user can report, never th
 | 422 | `TRANSFER_NOT_COMPLETED` | Trying to reverse a transfer that isn't `COMPLETED` | reverse |
 | 429 | `TOO_MANY_REQUESTS` | Rate limit exceeded (Redis-backed, Phase 4) | transfer (sensitive endpoint) |
 | 500 | `INTERNAL_ERROR` | Unexpected/unmapped failure — never leaks internals | any |
-| 503 | `PROVIDER_UNAVAILABLE` | Circuit breaker open on the simulated funding provider | top-up |
 
 ## HTTP timeout behaviour (API requirement)
 
@@ -70,3 +69,4 @@ generic `500 INTERNAL_ERROR` with a correlation id the user can report, never th
   dependency can exhaust the server's threads/connections and take down unrelated requests.
 - The API itself does not impose a hard request timeout beyond what the client sets, but any request
   waiting on the simulated provider past its timeout returns `202 PENDING` rather than hanging.
+- **Day-2 review decision:** there is no `503` response anywhere in this API. A circuit-breaker-open or provider-timeout condition on top-up always degrades to `202 PENDING` (never an error status) — the honest, no-fabricated-failure behaviour the assignment's resilience table asks for, and the only outcome the business requirements and low-level design ever describe for this case.

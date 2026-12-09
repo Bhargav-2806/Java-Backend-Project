@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: wallet-backend
+  jpa:
+    # Flyway owns the schema. Hibernate only validates that entities match it — it must never
+    # create or alter tables itself (that's what "ddl-auto: validate" means, as opposed to "update").
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    # Puts the correlation id (set by CorrelationIdFilter, see shared.web) into every log line,
+    # so one id can be grepped across the whole story of a request.
+    level: "%5p [%X{correlationId}]"

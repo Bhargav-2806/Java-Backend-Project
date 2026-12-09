@@ -247,10 +247,10 @@ erDiagram
     }
 ```
 
-> Note: `transaction` is used here as the assignment names it; `queries-and-locking.md` already writes
-> its SQL against `wallet_transaction` instead — **not yet decided which name we keep, see the
-> Day-2 design review study note.** `reconciliation_result` (added) stores mismatches found by the
-> reconciliation job and is now drawn above.
+> Note: `transaction` is used here as the assignment names it. **Day-2 design review:** keeping this
+> name everywhere — confirmed, no longer open (`queries-and-locking.md` has been corrected to match).
+> `reconciliation_result` (added) stores mismatches found by the reconciliation job and is now drawn
+> above.
 
 ---
 

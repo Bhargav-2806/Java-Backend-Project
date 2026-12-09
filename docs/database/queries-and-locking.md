@@ -4,8 +4,8 @@
 
 **Day:** 2 · The five most important queries (create/update, lookup, history, reporting,
 reconciliation), plus the exact transaction boundary and locking strategy for each critical operation.
-All examples assume PostgreSQL 16. `transaction` table is written as `wallet_transaction` here to avoid
-any confusion with the SQL keyword — final name decided when we write the Flyway migration.
+All examples assume PostgreSQL 16. The table name is `transaction` throughout (confirmed in the
+Day-2 design review — not a SQL reserved word in PostgreSQL, so no quoting is needed).
 
 ---
 
@@ -23,7 +23,7 @@ FOR UPDATE;
 
 -- (application checks status/currency/balance/limits here, in Java)
 
-INSERT INTO wallet_transaction (id, type, status, amount, currency, correlation_id, created_at)
+INSERT INTO transaction (id, type, status, amount, currency, correlation_id, created_at)
 VALUES (:txnId, 'TRANSFER', 'COMPLETED', :amount, :currency, :correlationId, now());
 
 INSERT INTO ledger_entry (id, transaction_id, wallet_id, direction, amount, currency, balance_after, created_at)
@@ -64,7 +64,7 @@ to someone who doesn't own it.
 ### Query 3 — History: paginated, sorted, filtered transaction list
 ```sql
 SELECT tx.id, tx.type, tx.status, tx.amount, tx.currency, tx.created_at
-FROM wallet_transaction tx
+FROM transaction tx
 JOIN ledger_entry le ON le.transaction_id = tx.id
 JOIN wallet w ON w.id = le.wallet_id
 WHERE w.customer_id = :callerCustomerId
