@@ -64,11 +64,16 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Flyway: every schema change is a migration, never Hibernate auto-ddl -->
+        <!-- Flyway: every schema change is a migration, never Hibernate auto-ddl.
+             Spring Boot 4 moved FlywayAutoConfiguration (the glue that runs migrations on startup)
+             out of the core autoconfigure jar into its own module. Just having flyway-core on the
+             classpath is no longer enough — without this starter, Flyway silently never runs and
+             Hibernate's schema validation fails because no tables were ever created. -->
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
+        <!-- Database-specific Flyway support (not pulled in by the starter above). -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
