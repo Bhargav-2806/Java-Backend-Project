@@ -72,10 +72,12 @@ tooling and future consumers (e.g. a risk-scoring service), not for customer not
 
 ## Consumer behaviour
 
-- Consumer group `notification-service`. For each record: `INSERT INTO processed_event (event_id,
-  consumer) VALUES (...) ON CONFLICT DO NOTHING`; if 0 rows affected, it's a duplicate — log and commit
-  the offset without reprocessing.
-- If not a duplicate: in the **same transaction** as the `processed_event` insert, create the
+- Consumer group `notification-service`. For each record: `INSERT INTO audit_log (..., event_id,
+  consumer) VALUES (..., :eventId, :consumer) ON CONFLICT (event_id, consumer) WHERE event_id IS NOT NULL
+  DO NOTHING`; if 0 rows affected, it's a duplicate — log and commit the offset without reprocessing.
+  (Day-2 review: the inbox dedup check was merged from a standalone `processed_event` table into
+  `audit_log`'s `event_id`/`consumer` columns, backed by a partial unique index.)
+- If not a duplicate: in the **same transaction** as that `audit_log` dedup insert, create the
   `notification` row. A crash between them is impossible because they're one transaction.
 - **Retry:** on a transient failure (e.g. DB momentarily unavailable), Spring Kafka retries the same
   record up to 3 times with exponential backoff.
@@ -88,7 +90,7 @@ tooling and future consumers (e.g. a risk-scoring service), not for customer not
   silently drops it.
 - **Restart/reprocessing demo** (Phase 4): stop the consumer, produce several events, restart the
   consumer — it resumes from its last committed offset and processes exactly the backlog, no more, no
-  less; then we replay one event manually and show the inbox table prevents a duplicate notification.
+  less; then we replay one event manually and show the dedup row in `audit_log` prevents a duplicate notification.
 
 ## Payload minimization and retention
 

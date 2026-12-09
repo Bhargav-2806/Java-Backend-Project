@@ -162,9 +162,13 @@ Applies to every unsafe POST: top-up, transfer, reverse.
 ## 9. Notification rules (US-D1)
 
 - Consumer listens to `wallet.events` and `transfer.events` topics.
-- For each record: `INSERT processed_event(eventId, consumer) ... ON CONFLICT DO NOTHING`, check rows
-  affected; if 0, it's a duplicate — skip (but still commit the Kafka offset).
-- If not a duplicate, in the **same transaction**, insert the `processed_event` row and the
+- For each record: `INSERT INTO audit_log (id, actor, action, entity_type, entity_id, correlation_id,
+  created_at, event_id, consumer) VALUES (..., 'EVENT_PROCESSED', aggregateType, aggregateId, ...,
+  :eventId, :consumer) ON CONFLICT (event_id, consumer) WHERE event_id IS NOT NULL DO NOTHING`, check rows
+  affected; if 0, it's a duplicate — skip (but still commit the Kafka offset). (Day-2 review: this dedup
+  check moved from a standalone `processed_event` table into `audit_log`'s `event_id`/`consumer` columns,
+  guarded by a partial unique index instead of a composite primary key.)
+- If not a duplicate, in the **same transaction**, insert that `audit_log` dedup row and the
   `notification` row. This makes "already processed" and "notification created" atomic — a crash between
   them is impossible.
 - Retry: on consumer exception, retry up to 3 times with backoff; after that, send to

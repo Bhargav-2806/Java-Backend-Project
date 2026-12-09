@@ -34,7 +34,7 @@ the proof the boundary is real.
 | wallet | `wallet` | `customer` (existence/status check) | ledger internals |
 | ledger | `transaction`, `ledger_entry`, `transfer`, `idempotency_record`, `outbox_event`, `reconciliation_result` | `wallet` (lock + update), `limit` (consume) | — |
 | limit | `wallet_limit`, `daily_limit_usage` | `wallet` (existence check) | ledger internals |
-| notification | `notification`, `processed_event` (inbox) | nothing synchronously — only Kafka events | every other table |
+| notification | `notification` (plus dedup rows it writes into the shared `audit_log`) | nothing synchronously — only Kafka events | every other table |
 | shared (cross-cutting) | `audit_log` | — | — |
 
 A module exposes a small `application` service interface; every cross-module call goes through that
@@ -79,7 +79,7 @@ row-level locking (`SELECT … FOR UPDATE`) and check constraints (`balance >= 0
 | Daily limit under concurrency | Never jointly exceeded | Atomic conditional `UPDATE … WHERE used + :amt <= daily_limit` in the same transaction as the debit |
 | Duplicate request (client retry, double-click, network retry) | Exactly-once business effect | `Idempotency-Key` + stored request hash + stored response |
 | DB commit vs Kafka publish | No event lost, no event "phantom" published without the DB change | Transactional outbox (write together) + separate publisher process |
-| Duplicate Kafka delivery | No duplicate business effect (e.g. two notifications) | Inbox table (`processed_event`) keyed by `eventId`, checked in the same transaction as the consumer's own write |
+| Duplicate Kafka delivery | No duplicate business effect (e.g. two notifications) | Inbox dedup row in `audit_log` (`event_id` + `consumer`, partial unique index — merged from the old standalone `processed_event` table on Day-2 review), checked in the same transaction as the consumer's own write |
 | Balance vs ledger drift | Caught, not silently wrong | Scheduled reconciliation job comparing `wallet.balance` to `SUM(ledger_entry)` |
 
 ## 7. Technology choices and why

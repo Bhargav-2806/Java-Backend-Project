@@ -123,7 +123,7 @@ wallet needs `idx_ledger_wallet_created` to stay fast; we'll measure before and 
 | Daily limit consumption | Nested inside the transfer's transaction (not its own) | No separate lock needed — the atomic `INSERT ... ON CONFLICT ... WHERE` (LLD §6) is itself race-free without row locking | READ COMMITTED |
 | Idempotency record | Its own short transaction, committed *before* the business logic starts, so a concurrent duplicate sees it immediately | `UNIQUE (customer_id, idem_key)` constraint does the work — no explicit lock | READ COMMITTED |
 | Outbox publish | Publisher's own transaction: `SELECT ... FOR UPDATE SKIP LOCKED` on pending rows, so multiple publisher instances never double-send the same row | `FOR UPDATE SKIP LOCKED` | READ COMMITTED |
-| Notification consume | One transaction per message: INSERT into `processed_event` + INSERT `notification` | `processed_event` PK does the dedup; no row lock on wallets (notification never touches them) | READ COMMITTED |
+| Notification consume | One transaction per message: INSERT dedup row into `audit_log` (event_id, consumer) + INSERT `notification` | Partial unique index `audit_log(event_id, consumer) WHERE event_id IS NOT NULL` does the dedup; no row lock on wallets (notification never touches them) | READ COMMITTED |
 | Reconciliation job | Read-only transaction for the scan; any mismatch is written in its own short transaction | None (reads are consistent within one snapshot) | READ COMMITTED |
 
 ### Why `READ COMMITTED` and not something stricter

@@ -98,8 +98,9 @@ flowchart TD
 - A **transfer** holds the transfer-specific details (from, to, status) and points to its transaction.
   A reversal is a *new* transfer that points back at the original via `reversal_of_transfer_id`.
 - **ledger_entry** rows are immutable: insert only, never update or delete.
-- **idempotency_record**, **outbox_event**, **processed_event** (inbox) and **audit_log** support
-  correctness and traceability.
+- **idempotency_record**, **outbox_event** and **audit_log** support correctness and traceability —
+  `audit_log` also carries the Kafka consumer inbox/dedup rows (merged in on Day-2 review; see the study
+  note).
 - A special **system wallet** (owned by a system customer) is the other side of every top-up, so even
   top-ups are balanced double entries.
 
@@ -111,6 +112,7 @@ erDiagram
     customer ||--o{ notification : "receives"
     wallet ||--|| wallet_limit : "has settings"
     wallet ||--o{ daily_limit_usage : "uses per day"
+    wallet ||--o{ reconciliation_result : "flags drift"
     wallet ||--o{ ledger_entry : "is posted to"
     transaction ||--|{ ledger_entry : "is made of (>=2, balanced)"
     transaction ||--o| transfer : "details of"
@@ -214,11 +216,6 @@ erDiagram
         timestamptz created_at
         timestamptz sent_at
     }
-    processed_event {
-        uuid event_id PK "inbox / dedup (added)"
-        varchar consumer
-        timestamptz processed_at
-    }
     notification {
         uuid id PK
         uuid customer_id FK
@@ -237,12 +234,23 @@ erDiagram
         jsonb details "no secrets / PII"
         varchar correlation_id
         timestamptz created_at
+        uuid event_id "nullable; inbox dedup row only (added)"
+        varchar consumer "nullable; inbox dedup row only (added)"
+    }
+    reconciliation_result {
+        uuid id PK
+        uuid wallet_id FK
+        numeric stored_balance "19,2"
+        numeric ledger_balance "19,2"
+        timestamptz detected_at
+        boolean resolved "default false (added)"
     }
 ```
 
-> Note: `transaction` is a SQL keyword. PostgreSQL allows it as a table name, but in week 1 we'll decide
-> whether to keep it (as the assignment names it) or rename it `wallet_transaction` to avoid quoting
-> surprises. Also: `reconciliation_result` (added) will store mismatches found by the job.
+> Note: `transaction` is used here as the assignment names it; `queries-and-locking.md` already writes
+> its SQL against `wallet_transaction` instead — **not yet decided which name we keep, see the
+> Day-2 design review study note.** `reconciliation_result` (added) stores mismatches found by the
+> reconciliation job and is now drawn above.
 
 ---
 
@@ -366,7 +374,7 @@ sequenceDiagram
 **In words:** We never call Kafka inside a DB transaction. Instead we write an `outbox_event` row in the
 **same** transaction as the business change. A publisher sends it later; if it crashes after sending but
 before marking `SENT`, the event is sent again (at-least-once). The consumer stores each `eventId` in
-`processed_event` in the same transaction as its own work, so a duplicate is detected and skipped.
+`audit_log` (as an `event_id` + `consumer` dedup row) in the same transaction as its own work, so a duplicate is detected and skipped.
 
 ```mermaid
 sequenceDiagram
@@ -384,8 +392,8 @@ sequenceDiagram
     K-->>OP: ack
     OP->>DB: mark SENT
     K->>NC: deliver event (maybe twice!)
-    NC->>DB: one Tx: INSERT processed_event(eventId)<br/>+ INSERT notification
-    alt eventId already in processed_event
+    NC->>DB: one Tx: INSERT audit_log dedup row(eventId, consumer)<br/>+ INSERT notification
+    alt (eventId, consumer) already in audit_log
         NC->>NC: duplicate → skip, commit offset
     end
     alt processing keeps failing (e.g. 3 attempts with backoff)
@@ -450,11 +458,11 @@ HAVING w.balance <> COALESCE(SUM(CASE WHEN le.direction = 'CREDIT' THEN le.amoun
 | Decision | Choice | Why |
 |----------|--------|-----|
 | Architecture | Modular monolith | Ledger, wallet and limit must change atomically in one DB transaction; splitting them would force sagas for no benefit. Notification is decoupled via Kafka. |
-| Locking for balances | **Pessimistic** (`SELECT … FOR UPDATE`, ordered by wallet id) | Wallets are hot, contended rows; optimistic locking would cause many retries under 20+ concurrent debits. Fixed order prevents deadlocks. Optimistic `@Version` kept on customer/transfer for low-contention edits. |
+| Locking for balances | **Pessimistic** (`SELECT … FOR UPDATE`, ordered by wallet id) | Wallets are hot, contended rows; optimistic locking would cause many retries under 20+ concurrent debits. Fixed order prevents deadlocks. Optimistic `@Version` kept on customer, wallet (status transitions only, never balance) and transfer for low-contention edits. |
 | Last line of defence | DB `CHECK (balance >= 0)` | Even a code bug can't produce a negative balance. |
 | Daily limit | Atomic conditional UPSERT on `daily_limit_usage` in the same Tx | No read-then-write race; a new day is a new row (reset policy). |
 | Money | `BigDecimal`, `NUMERIC(19,2)`, scale 2, `RoundingMode.HALF_EVEN`, amounts must already have ≤ 2 decimals | No floating-point errors; reject rather than silently round customer input. |
 | Isolation | READ COMMITTED + explicit row locks | Simple, predictable, Postgres default; locks give us the guarantees we need. |
-| Events | Transactional outbox + inbox table | Solves the dual-write problem; at-least-once delivery with idempotent consumers. |
+| Events | Transactional outbox + inbox dedup rows in `audit_log` | Solves the dual-write problem; at-least-once delivery with idempotent consumers. |
 | Kafka key | `transferId` for transfer events, `walletId` for wallet events | All events of one aggregate land on one partition, so they stay in order. |
 | Redis | Cache-aside for balance view (short TTL, evict on every write); rate limit counters | Postgres stays the source of truth; Redis outage → read from DB. |

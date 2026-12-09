@@ -21,7 +21,7 @@ Java_Project/                          ← git repository root
 ├── docker-compose.yml                 ← local Postgres, Kafka, Kafka UI, Redis, Keycloak
 ├── Dockerfile                         ← (Day 12–13) packages the app
 │
-├── src/main/java/com/bhargav/wallet/
+├── src/main/java/com/walletforge/walletbackend/
 │   ├── WalletApplication.java         ← Spring Boot entry point
 │   │
 │   ├── customer/                      ← MODULE: profile, status, KYC simulation, eligibility
@@ -63,7 +63,7 @@ Java_Project/                          ← git repository root
 │   └── db/migration/                  ← Flyway: V1__create_customer.sql, V2__..., never edited once applied
 │       └── seed/                      ← synthetic seed data (local profile only)
 │
-├── src/test/java/com/bhargav/wallet/
+├── src/test/java/com/walletforge/walletbackend/
 │   ├── customer/ wallet/ ledger/ ...  ← unit tests mirror main packages
 │   ├── integration/                   ← API + DB tests with Testcontainers
 │   ├── security/                      ← JWT / role / object-level auth tests
@@ -111,3 +111,4 @@ Later (Day 11) we can add an **ArchUnit** test that fails the build if a rule ab
 the **Group Id** / root package you'll enter in Spring Initializr on Day 3 (see
 `01-project-plan.md`, Day 3). Note it's deliberately different from the `wallet` *module* name inside it
 (`com.walletforge.walletbackend.wallet`), so the project name and the module name never collide.
+ad

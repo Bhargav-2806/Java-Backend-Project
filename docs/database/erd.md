@@ -17,7 +17,8 @@ movement of money is a **transaction**, made up of two or more **ledger entries*
 (debits = credits). A **transfer** is a transaction between two wallets and carries its own lifecycle
 status. **Limits** cap how much a wallet can move per transaction and per day. **Notifications** are
 created from events about customer/wallet activity. **Idempotency records**, the **outbox**, the
-**inbox** (`processed_event`) and the **audit log** are cross-cutting tables that make the whole system
+**inbox** (consumer-side dedup rows, now merged into the **audit log** — see the Day-2 design review
+study note for why) and the **audit log** itself are cross-cutting tables that make the whole system
 safe under retries, crashes and duplicate delivery.
 
 ## 2. Relationships: cardinality and optionality
@@ -81,9 +82,12 @@ one of the above has either a constraint or a scheduled job (or both) backing it
 - Why not auto-increment `BIGSERIAL`? UUIDs avoid leaking the row count/creation order to API clients,
   and work cleanly if we ever need to generate an id client-side (e.g. for idempotent retries) before the
   INSERT succeeds.
-- `daily_limit_usage` and `processed_event` use natural composite/business keys instead (see their rows
-  above and the data dictionary), because they are lookup/dedup tables, not business entities with their
-  own identity.
+- `daily_limit_usage` uses a natural composite key `(wallet_id, usage_date)` instead (see its row above
+  and the data dictionary), because it is a lookup table, not a business entity with its own identity.
+- The Kafka consumer inbox/dedup check now lives as extra nullable columns (`event_id`, `consumer`) on
+  `audit_log`, backed by a **partial unique index** `(event_id, consumer) WHERE event_id IS NOT NULL` —
+  not a composite primary key, because `audit_log` keeps its own `id` UUID primary key for every other
+  (non-dedup) row it stores.
 
 ## 5. Indexing plan (preview — full list with query justification in `data-dictionary.md`)
 

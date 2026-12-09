@@ -186,18 +186,6 @@ whatever the limit was at the moment, read fresh from `wallet_limit` on each che
 
 ---
 
-## processed_event (inbox — consumer-side deduplication; *added* table)
-
-| Column | Type | Java type | Size | Null? | Default | Meaning | Example |
-|---|---|---|---|---|---|---|---|
-| event_id | UUID | `UUID` | — | NN, PK | — | Same id as `outbox_event.event_id` | `6f7a...` |
-| consumer | VARCHAR | `String` | 50 | NN, PK (part 2) | — | Which consumer processed it (so two different consumers of the same event each dedup independently) | `notification-service` |
-| processed_at | TIMESTAMPTZ | `Instant` | — | NN | `now()` | — | — |
-
-**Constraints:** `PRIMARY KEY (event_id, consumer)`.
-
----
-
 ## notification
 
 | Column | Type | Java type | Size | Null? | Default | Meaning | Example |
@@ -224,8 +212,15 @@ whatever the limit was at the moment, read fresh from `wallet_limit` on each che
 | details | JSONB | `String`/`JsonNode` | — | NULL | — | Extra context, **no secrets/PII beyond what the actor already sees** | `{"amount":"500.00"}` |
 | correlation_id | VARCHAR | `String` | 64 | NN | — | — | `corr-9f31...` |
 | created_at | TIMESTAMPTZ | `Instant` | — | NN | `now()` | — | — |
+| event_id | UUID | `UUID` | — | NULL | — | **Added, merged from `processed_event` (Day-2 review):** set only on a Kafka consumer dedup row; same id as `outbox_event.event_id`; NULL on every ordinary audit row | `6f7a...` |
+| consumer | VARCHAR | `String` | 50 | NULL | — | **Added:** which consumer processed it (so two consumers of the same event dedup independently); NULL on every ordinary audit row | `notification-service` |
 
-**Indexes:** `idx_audit_entity (entity_type, entity_id)`.
+**Indexes:** `idx_audit_entity (entity_type, entity_id)`,
+`uq_audit_event_consumer (event_id, consumer) WHERE event_id IS NOT NULL` — a **partial unique index**,
+not a table-wide `PRIMARY KEY`, since it must apply only to the dedup rows and leave every ordinary audit
+row (where `event_id` is NULL) unconstrained. This index is what makes
+`INSERT ... ON CONFLICT (event_id, consumer) WHERE event_id IS NOT NULL DO NOTHING` behave exactly like
+the old standalone `processed_event` table's composite primary key did.
 
 ---
 
