@@ -69,8 +69,13 @@ KYC-simulation slice alongside customer creation. **Role:** none yet — Day 6 w
 
 **Request**
 ```json
-{ "currency": "PHP" }
+{ "customerId": "b3f1...", "currency": "PHP" }
 ```
+**Day-4 addition:** `customerId` isn't in the original contract — the design assumes the caller is
+identified from the JWT subject, which doesn't exist until Day 6. Until then it's a required body
+field (same kind of placeholder as the KYC endpoint's explicit `{customerId}` path segment, §1a) —
+remove it here once security reads the caller from the token instead.
+
 **Response `201 Created`**
 ```json
 { "id": "7ac2...", "customerId": "b3f1...", "currency": "PHP", "status": "ACTIVE", "balance": "0.00",
@@ -118,6 +123,10 @@ cache-aside pattern (see `docs/design/redis-design.md`), invalidated on every ba
 **Idempotency:** **required.** Same key + same body replays the original response; same key + different
 body → `422 IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_BODY`; same key still processing → `409
 REQUEST_IN_PROGRESS`.
+**Day-4 scope note:** the `Idempotency-Key` handling above and the `202 PENDING`/`TOPUP_DECLINED`
+provider-simulation paths aren't built yet — every Day-4 top-up is synchronous and always
+`201 COMPLETED`. Idempotency is Day 7's lab; the simulated funding provider (and the resilience
+patterns around it) is Day 10. See `docs/study/D04-01-wallet-creation-balance-topup.md`.
 
 ---
 

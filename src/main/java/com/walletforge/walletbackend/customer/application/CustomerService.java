@@ -62,6 +62,16 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
+    // Read-only lookup for another module to use (wallet.application.WalletService checks
+    // eligibility before creating a wallet) — exposed here, not CustomerRepository directly, so
+    // `wallet` never reaches past this module's own service (docs/04-folder-structure.md's module
+    // rule: "a module may call another module only through its application service").
+    @Transactional(readOnly = true)
+    public Customer getById(UUID customerId) {
+        return customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException(customerId));
+    }
+
     @Transactional
     public Customer decideKyc(UUID customerId, KycStatus newStatus, String decidedBy) {
         // findById returns Optional<Customer> — "maybe there, maybe not" — because a lookup by id

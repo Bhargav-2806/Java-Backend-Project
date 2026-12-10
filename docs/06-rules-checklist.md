@@ -27,12 +27,12 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 
 | ✔ | Requirement | Wk |
 |---|-------------|----|
-| ◐ | Modules: Customer, Wallet, Ledger/Transaction, Limit, Notification — each with validation, persistence, authorization, audit, tests | 2–4 |
+| ◐ | Modules: Customer, Wallet, Ledger/Transaction, Limit, Notification — each with validation, persistence, authorization, audit, tests — Customer (Day 3), Wallet + a Day-4 slice of Ledger (top-up) + a Day-4 slice of Limit (default row) now exist; authorization is Day 6, Notification is Day 8 | 2–4 |
 | ☑ | Tables: customer, wallet, wallet_limit, transfer, transaction, ledger_entry, idempotency_record, outbox_event, notification, audit_log (+ added tables documented) — `src/main/resources/db/migration/V1`–`V12`, `reconciliation_result` in `V12` | 1–2 |
 | ☑ | `POST /api/v1/customers` — `CustomerController` | 2 |
-| ☐ | `POST /api/v1/wallets` | 2 |
-| ☐ | `GET /api/v1/wallets/{walletId}/balance` | 2 |
-| ☐ | `POST /api/v1/wallets/{walletId}/top-ups` | 2 |
+| ☑ | `POST /api/v1/wallets` — `WalletController` (Day 4) | 2 |
+| ☑ | `GET /api/v1/wallets/{walletId}/balance` — `WalletController` (Day 4) | 2 |
+| ◐ | `POST /api/v1/wallets/{walletId}/top-ups` — `TopUpController`/`TopUpService` (Day 4); always synchronous `201 COMPLETED` so far — no `Idempotency-Key` (Day 7) or simulated-provider `PENDING`/`TOPUP_DECLINED` path (Day 10) yet | 2 |
 | ☐ | `POST /api/v1/transfers` | 2 |
 | ☐ | `GET /api/v1/transfers/{transferId}` | 2 |
 | ☐ | `GET /api/v1/transactions` (paginated, sorted, filtered) | 2 |
@@ -48,13 +48,13 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 | ☐ | Demo: safe reversal | 3 |
 | ☐ | Explain locking strategy, transaction boundaries, ledger ↔ balance reconciliation | 3 |
 | ☐ | Immutable debit/credit entries sharing a transfer reference | 2 |
-| ☐ | Balanced ledger: total debit = total credit per completed transfer | 2 |
+| ◐ | Balanced ledger: total debit = total credit per completed transfer — true for top-up's debit/credit pair today (Day 4); transfer itself is Day 5 | 2 |
 | ☐ | Idempotency record with request hash + stored response/status | 3 |
 | ☐ | Optimistic or pessimistic locking, choice justified | 3 |
 | ☐ | Daily limits without race conditions | 3 |
 | ☐ | Reconciliation job: wallet balance vs ledger-derived balance | 5 |
-| ☐ | APIs return authoritative state; never "success" before both ledger sides commit | 2 |
-| ☐ | BigDecimal with explicit currency scale and rounding | 2 |
+| ◐ | APIs return authoritative state; never "success" before both ledger sides commit — true for top-up (Day 4); transfer is Day 5 | 2 |
+| ☑ | BigDecimal with explicit currency scale and rounding — `shared.money.Money` (Day 4), docs/design/low-level-design.md §1 | 2 |
 
 ## C. Acceptance criteria (3.1 I)
 
