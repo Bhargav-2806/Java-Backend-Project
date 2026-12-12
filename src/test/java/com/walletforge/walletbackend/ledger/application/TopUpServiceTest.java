@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.walletforge.walletbackend.ledger.domain.Transaction;
 import com.walletforge.walletbackend.ledger.domain.TransactionStatus;
 import com.walletforge.walletbackend.ledger.infrastructure.LedgerEntryRepository;
@@ -28,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Pure Mockito, same reasoning as CustomerServiceTest/WalletServiceTest — WalletService is mocked
@@ -67,7 +67,14 @@ class TopUpServiceTest {
 
         customerWallet = new Wallet(UUID.randomUUID(), "PHP");
         ReflectionTestUtils.setField(customerWallet, "id", UUID.randomUUID());
+    }
 
+    @Test
+    void topUp_completesAndWritesBalancedLedgerEntriesAndOutboxEvent_whenWalletIsActive() {
+        // Only this test exercises debit/credit, so the stubs live here, not in setUp() — a mock
+        // stub registered in @BeforeEach but never invoked by a test fails Mockito's strict
+        // stubbing check (UnnecessaryStubbingException), which the three exception-path tests
+        // below hit since they throw before debit/credit are ever called.
         doAnswer(invocation -> {
             Wallet wallet = invocation.getArgument(0);
             BigDecimal amount = invocation.getArgument(1);
@@ -81,15 +88,18 @@ class TopUpServiceTest {
             wallet.credit(amount);
             return null;
         }).when(walletService).credit(any(Wallet.class), any(BigDecimal.class));
-    }
 
-    @Test
-    void topUp_completesAndWritesBalancedLedgerEntriesAndOutboxEvent_whenWalletIsActive() {
         when(walletService.getWallet(customerWallet.getId())).thenReturn(customerWallet);
         when(walletService.getSystemWallet("PHP")).thenReturn(systemWallet);
         when(walletService.lockForUpdate(List.of(systemWallet.getId(), customerWallet.getId())))
                 .thenReturn(List.of(systemWallet, customerWallet));
-        when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        // Mirrors what Hibernate really does on save() — assigns the @GeneratedValue id — since
+        // fundsAddedEvent() (TopUpService.java) reads transaction.getId() right after this save.
+        when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> {
+            Transaction transaction = invocation.getArgument(0);
+            ReflectionTestUtils.setField(transaction, "id", UUID.randomUUID());
+            return transaction;
+        });
 
         Transaction result = topUpService.topUp(customerWallet.getId(), new BigDecimal("1000.00"));
 

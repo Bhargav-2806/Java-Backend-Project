@@ -1,0 +1,821 @@
+{
+  "info": {
+    "_postman_id": "d5e4be49-3416-4a1f-92e0-443ef7db956a",
+    "name": "Wallet Backend - Day 4 Sample Cases",
+    "description": "Day 4 (wallet creation, balance, top-up) sample test cases. All ids are read from the request body, not the URL path (balance and top-up are POST, not GET, for this reason). Select the 'Wallet Backend - Day 4 (local)' environment before running. Run folder A top-to-bottom first (it sets customerId/walletId/transactionId); folders B-E can run in any order, they only use seed-data ids.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "A. Happy path (fresh customer -> wallet -> top-up)",
+      "item": [
+        {
+          "name": "A1. Create a fresh customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Day Four Tester\",\n  \"email\": \"day4.tester@example.test\",\n  \"phone\": \"+639171234599\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set(\"customerId\", data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A2. Verify KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customers/kyc-decision",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "customers",
+                "kyc-decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"kycStatus\": \"VERIFIED\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A3. Create wallet (happy path)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"currency\": \"PHP\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set(\"walletId\", data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A4. Balance before top-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{walletId}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A5. Top-up 500.00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{walletId}}\",\n  \"amount\": \"500.00\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set(\"transactionId\", data.transactionId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A6. Balance after top-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{walletId}}\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "B. Wallet creation - business-rule errors",
+      "item": [
+        {
+          "name": "B1. 404 CUSTOMER_NOT_FOUND",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{nonExistentId}}\",\n  \"currency\": \"USD\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2. 403 CUSTOMER_NOT_ACTIVE (suspended)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerSuspended}}\",\n  \"currency\": \"USD\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B3. 403 KYC_NOT_VERIFIED (pending)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerPendingKyc}}\",\n  \"currency\": \"USD\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B4. 409 WALLET_ALREADY_EXISTS_FOR_CURRENCY",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerVerified}}\",\n  \"currency\": \"PHP\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "C. Wallet creation - validation",
+      "item": [
+        {
+          "name": "C1. Missing customerId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currency\": \"PHP\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2. Missing currency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerVerified}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C3. Bad currency format (lowercase)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerVerified}}\",\n  \"currency\": \"php\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C4. Empty body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C5. Malformed JSON (on purpose)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{not valid json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C6. customerId not a UUID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"not-a-uuid\",\n  \"currency\": \"PHP\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "D. Balance endpoint",
+      "item": [
+        {
+          "name": "D1. Happy path (untouched seed wallet)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "D2. 404 WALLET_NOT_FOUND",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{nonExistentId}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "D3. walletId not a UUID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"not-a-uuid\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "E. Top-up - business rules and validation",
+      "item": [
+        {
+          "name": "E1. 404 WALLET_NOT_FOUND",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{nonExistentId}}\",\n  \"amount\": \"10.00\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E2. 422 WALLET_NOT_ACTIVE (frozen)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletFrozen}}\",\n  \"amount\": \"10.00\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E3. 400 INVALID_AMOUNT - zero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\",\n  \"amount\": \"0\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E4. 400 INVALID_AMOUNT - negative",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\",\n  \"amount\": \"-50.00\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E5. 400 INVALID_AMOUNT - 3 decimals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\",\n  \"amount\": \"10.555\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E6. 400 VALIDATION_FAILED - amount missing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E7. 400 - amount not a number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletUntouched}}\",\n  \"amount\": \"abc\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E8. Second successful top-up (seed wallet)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/top-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "top-ups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletOwnedByVerified}}\",\n  \"amount\": \"250.50\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E9. Confirm it landed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wallets",
+                "balance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{seedWalletOwnedByVerified}}\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

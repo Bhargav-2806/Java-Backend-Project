@@ -49,7 +49,7 @@ LLD §2) so clients don't have to re-derive it from the other two fields.
 
 ---
 
-## 1a. `POST /api/v1/customers/{customerId}/kyc-decision` (Day 3 addition — KYC simulation)
+## 1a. `POST /api/v1/customers/kyc-decision` (Day 3 addition — KYC simulation)
 **Purpose:** flip a customer's `kycStatus` with no real document check (LLD §2 "KYC simulation").
 Not one of the 8 graded endpoints in this contract — added because Day 3's plan explicitly asks for a
 KYC-simulation slice alongside customer creation. **Role:** none yet — Day 6 will restrict this to
@@ -57,8 +57,10 @@ KYC-simulation slice alongside customer creation. **Role:** none yet — Day 6 w
 
 **Request**
 ```json
-{ "kycStatus": "VERIFIED" }
+{ "customerId": "b3f1...", "kycStatus": "VERIFIED" }
 ```
+**Day-4 change:** `customerId` moved from a `{customerId}` path segment into the body, by request —
+every id-carrying endpoint in this contract now takes its id(s) in the body rather than the URL path.
 **Response `200 OK`:** same shape as `POST /api/v1/customers`, with the new `kycStatus`/`eligible`.
 **Errors:** `400` invalid body · `404 CUSTOMER_NOT_FOUND`.
 
@@ -73,7 +75,7 @@ KYC-simulation slice alongside customer creation. **Role:** none yet — Day 6 w
 ```
 **Day-4 addition:** `customerId` isn't in the original contract — the design assumes the caller is
 identified from the JWT subject, which doesn't exist until Day 6. Until then it's a required body
-field (same kind of placeholder as the KYC endpoint's explicit `{customerId}` path segment, §1a) —
+field (same kind of placeholder as the KYC endpoint's explicit `customerId` body field, §1a) —
 remove it here once security reads the caller from the token instead.
 
 **Response `201 Created`**
@@ -87,8 +89,16 @@ remove it here once security reads the caller from the token instead.
 
 ---
 
-## 3. `GET /api/v1/wallets/{walletId}/balance`
+## 3. `POST /api/v1/wallets/balance`
 **Purpose:** view current authoritative balance. **Role:** `CUSTOMER` (own wallet), `OPERATIONS`, `ADMIN`.
+
+**Request**
+```json
+{ "walletId": "7ac2..." }
+```
+**Day-4 change:** this was `GET /api/v1/wallets/{walletId}/balance`. By request, `walletId` moved from
+the URL path into the body — which means this is now a `POST`, not a `GET`, since a `GET` request
+can't reliably carry a body. It's still read-only (no state changes), just not a `GET` anymore.
 
 **Response `200 OK`**
 ```json
@@ -101,13 +111,15 @@ cache-aside pattern (see `docs/design/redis-design.md`), invalidated on every ba
 
 ---
 
-## 4. `POST /api/v1/wallets/{walletId}/top-ups`
+## 4. `POST /api/v1/wallets/top-ups`
 **Purpose:** add simulated funds. **Role:** `CUSTOMER` (own wallet).
 
 **Request**
 ```json
-{ "amount": "1000.00" }
+{ "walletId": "7ac2...", "amount": "1000.00" }
 ```
+**Day-4 change:** this was `POST /api/v1/wallets/{walletId}/top-ups`. By request, `walletId` moved
+from the URL path into the body, same as every other id-carrying endpoint in this contract.
 **Validation:** `amount` > 0, ≤ 2 decimal places.
 
 **Response `201 Created`** (provider confirmed)

@@ -31,8 +31,8 @@ Legend: ☐ not done · ◐ in progress · ☑ done (add a link to the evidence)
 | ☑ | Tables: customer, wallet, wallet_limit, transfer, transaction, ledger_entry, idempotency_record, outbox_event, notification, audit_log (+ added tables documented) — `src/main/resources/db/migration/V1`–`V12`, `reconciliation_result` in `V12` | 1–2 |
 | ☑ | `POST /api/v1/customers` — `CustomerController` | 2 |
 | ☑ | `POST /api/v1/wallets` — `WalletController` (Day 4) | 2 |
-| ☑ | `GET /api/v1/wallets/{walletId}/balance` — `WalletController` (Day 4) | 2 |
-| ◐ | `POST /api/v1/wallets/{walletId}/top-ups` — `TopUpController`/`TopUpService` (Day 4); always synchronous `201 COMPLETED` so far — no `Idempotency-Key` (Day 7) or simulated-provider `PENDING`/`TOPUP_DECLINED` path (Day 10) yet | 2 |
+| ☑ | `POST /api/v1/wallets/balance` — `WalletController` (Day 4; was `GET .../{walletId}/balance`, `walletId` moved into the body by request) | 2 |
+| ◐ | `POST /api/v1/wallets/top-ups` — `TopUpController`/`TopUpService` (Day 4; was `.../{walletId}/top-ups`, `walletId` moved into the body by request); always synchronous `201 COMPLETED` so far — no `Idempotency-Key` (Day 7) or simulated-provider `PENDING`/`TOPUP_DECLINED` path (Day 10) yet | 2 |
 | ☐ | `POST /api/v1/transfers` | 2 |
 | ☐ | `GET /api/v1/transfers/{transferId}` | 2 |
 | ☐ | `GET /api/v1/transactions` (paginated, sorted, filtered) | 2 |

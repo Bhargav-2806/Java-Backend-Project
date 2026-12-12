@@ -1,6 +1,5 @@
 package com.walletforge.walletbackend.ledger.application;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.walletforge.walletbackend.ledger.domain.LedgerDirection;
 import com.walletforge.walletbackend.ledger.domain.LedgerEntry;
 import com.walletforge.walletbackend.ledger.domain.Transaction;
@@ -22,6 +21,7 @@ import java.util.UUID;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Owns the `ledger` module's top-up use case (docs/04-folder-structure.md: "ledger: transfer,
@@ -121,14 +121,10 @@ public class TopUpService {
                 "transactionId", transaction.getId().toString(),
                 "amount", money.amount().toPlainString(),
                 "currency", money.currency());
-        String payloadJson;
-        try {
-            payloadJson = objectMapper.writeValueAsString(payload);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
-            // A Map of Strings/BigDecimal can never actually fail to serialize — this is here only
-            // so the checked exception compiles, not a case we expect to hit.
-            throw new IllegalStateException("Failed to serialize FundsAdded payload.", e);
-        }
+        // Jackson 3's ObjectMapper#writeValueAsString throws the unchecked
+        // tools.jackson.core.JacksonException, not a checked exception — unlike Jackson 2, there's
+        // nothing here to catch; a Map of Strings/BigDecimal can never actually fail to serialize.
+        String payloadJson = objectMapper.writeValueAsString(payload);
         return new OutboxEvent("WALLET", customerWallet.getId(), "FundsAdded", payloadJson, correlationId);
     }
 }

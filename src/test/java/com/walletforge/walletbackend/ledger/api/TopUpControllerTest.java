@@ -42,10 +42,10 @@ class TopUpControllerTest {
         UUID walletId = UUID.randomUUID();
         when(topUpService.topUp(eq(walletId), any(BigDecimal.class))).thenReturn(completedTopUp("1000.00"));
 
-        assertThat(mockMvcTester.post().uri("/api/v1/wallets/{walletId}/top-ups", walletId)
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/top-ups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"amount":"1000.00"}""")
+                        {"walletId":"%s","amount":"1000.00"}""".formatted(walletId))
                 .exchange())
                 .hasStatus(201)
                 .bodyJson().extractingPath("$.status").isEqualTo("COMPLETED");
@@ -57,10 +57,10 @@ class TopUpControllerTest {
         when(topUpService.topUp(eq(walletId), any(BigDecimal.class)))
                 .thenThrow(new InvalidAmountException("Amount must be strictly greater than 0; got '0.00'."));
 
-        assertThat(mockMvcTester.post().uri("/api/v1/wallets/{walletId}/top-ups", walletId)
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/top-ups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"amount":"0.00"}""")
+                        {"walletId":"%s","amount":"0.00"}""".formatted(walletId))
                 .exchange())
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("INVALID_AMOUNT");
@@ -72,10 +72,10 @@ class TopUpControllerTest {
         when(topUpService.topUp(eq(walletId), any(BigDecimal.class)))
                 .thenThrow(new WalletNotFoundException(walletId));
 
-        assertThat(mockMvcTester.post().uri("/api/v1/wallets/{walletId}/top-ups", walletId)
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/top-ups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"amount":"100.00"}""")
+                        {"walletId":"%s","amount":"100.00"}""".formatted(walletId))
                 .exchange())
                 .hasStatus(404)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("WALLET_NOT_FOUND");
@@ -87,10 +87,10 @@ class TopUpControllerTest {
         when(topUpService.topUp(eq(walletId), any(BigDecimal.class)))
                 .thenThrow(new WalletNotActiveException(walletId));
 
-        assertThat(mockMvcTester.post().uri("/api/v1/wallets/{walletId}/top-ups", walletId)
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/top-ups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"amount":"100.00"}""")
+                        {"walletId":"%s","amount":"100.00"}""".formatted(walletId))
                 .exchange())
                 .hasStatus(422)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("WALLET_NOT_ACTIVE");
@@ -100,9 +100,10 @@ class TopUpControllerTest {
     void topUp_returns400VALIDATION_FAILED_whenAmountIsMissing() {
         UUID walletId = UUID.randomUUID();
 
-        assertThat(mockMvcTester.post().uri("/api/v1/wallets/{walletId}/top-ups", walletId)
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/top-ups")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{}")
+                .content("""
+                        {"walletId":"%s"}""".formatted(walletId))
                 .exchange())
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("VALIDATION_FAILED");

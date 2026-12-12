@@ -117,7 +117,11 @@ class WalletControllerTest {
         wallet.credit(new java.math.BigDecimal("1500.00"));
         when(walletService.getWallet(wallet.getId())).thenReturn(wallet);
 
-        assertThat(mockMvcTester.get().uri("/api/v1/wallets/{id}/balance", wallet.getId()).exchange())
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/balance")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"walletId":"%s"}""".formatted(wallet.getId()))
+                .exchange())
                 .hasStatus(200)
                 .bodyJson().extractingPath("$.balance").isEqualTo("1500.00");
     }
@@ -127,7 +131,11 @@ class WalletControllerTest {
         UUID walletId = UUID.randomUUID();
         when(walletService.getWallet(walletId)).thenThrow(new WalletNotFoundException(walletId));
 
-        assertThat(mockMvcTester.get().uri("/api/v1/wallets/{id}/balance", walletId).exchange())
+        assertThat(mockMvcTester.post().uri("/api/v1/wallets/balance")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"walletId":"%s"}""".formatted(walletId))
+                .exchange())
                 .hasStatus(404)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("WALLET_NOT_FOUND");
     }

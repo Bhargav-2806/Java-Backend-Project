@@ -66,8 +66,8 @@ Acceptance criteria:
 > As a customer, I want to see my current balance instantly, so that I know what I can spend.
 
 Acceptance criteria:
-- Given my wallet exists, when I call `GET /api/v1/wallets/{walletId}/balance`, then I get the current
-  balance, currency and wallet status.
+- Given my wallet exists, when I call `POST /api/v1/wallets/balance` with `walletId` in the body
+  (moved from the URL path by request, Day 4), then I get the current balance, currency and wallet status.
 - Given the wallet belongs to someone else, when I call this endpoint, then I get `403 FORBIDDEN`.
 - The balance shown is always **authoritative** — it reflects only committed ledger entries, never a
   pending or in-flight amount.
@@ -79,8 +79,9 @@ Acceptance criteria:
 
 Acceptance criteria:
 - Given a positive amount with at most 2 decimal places, when I call
-  `POST /api/v1/wallets/{walletId}/top-ups` with an `Idempotency-Key`, then the wallet is credited and a
-  balanced ledger entry pair is created (credit customer wallet, debit the system funding wallet).
+  `POST /api/v1/wallets/top-ups` with `walletId` in the body (moved from the URL path by request, Day 4)
+  and an `Idempotency-Key`, then the wallet is credited and a balanced ledger entry pair is created
+  (credit customer wallet, debit the system funding wallet).
 - Given the simulated provider confirms, then the response is `201 COMPLETED`.
 - Given the simulated provider times out, then the response is `202 PENDING` and the wallet is **not**
   credited until confirmation arrives.

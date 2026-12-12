@@ -143,10 +143,10 @@ class CustomerControllerTest {
         decided.decideKyc(KycStatus.VERIFIED, "ops-simulation");
         when(customerService.decideKyc(any(UUID.class), any(KycStatus.class), anyString())).thenReturn(decided);
 
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/{id}/kyc-decision", decided.getId())
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"kycStatus":"VERIFIED"}""")
+                        {"customerId":"%s","kycStatus":"VERIFIED"}""".formatted(decided.getId()))
                 .exchange())
                 .hasStatus(200)
                 .bodyJson().extractingPath("$.kycStatus").isEqualTo("VERIFIED");
@@ -158,10 +158,10 @@ class CustomerControllerTest {
         decided.decideKyc(KycStatus.REJECTED, "ops-simulation");
         when(customerService.decideKyc(any(UUID.class), any(KycStatus.class), anyString())).thenReturn(decided);
 
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/{id}/kyc-decision", decided.getId())
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"kycStatus":"REJECTED"}""")
+                        {"customerId":"%s","kycStatus":"REJECTED"}""".formatted(decided.getId()))
                 .exchange())
                 .hasStatus(200)
                 .bodyJson().extractingPath("$.kycStatus").isEqualTo("REJECTED");
@@ -169,9 +169,10 @@ class CustomerControllerTest {
 
     @Test
     void decideKyc_returns400VALIDATION_FAILED_whenKycStatusIsMissing() {
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/{id}/kyc-decision", UUID.randomUUID())
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{}")
+                .content("""
+                        {"customerId":"%s"}""".formatted(UUID.randomUUID()))
                 .exchange())
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.fieldErrors[0].field").isEqualTo("kycStatus");
@@ -183,24 +184,24 @@ class CustomerControllerTest {
         when(customerService.decideKyc(any(UUID.class), any(KycStatus.class), anyString()))
                 .thenThrow(new CustomerNotFoundException(missingId));
 
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/{id}/kyc-decision", missingId)
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"kycStatus":"VERIFIED"}""")
+                        {"customerId":"%s","kycStatus":"VERIFIED"}""".formatted(missingId))
                 .exchange())
                 .hasStatus(404)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("CUSTOMER_NOT_FOUND");
     }
 
-    // Was 500 (see the malformed-JSON test above) until GlobalExceptionHandler grew a
-    // MethodArgumentTypeMismatchException handler — Spring couldn't map "not-a-uuid" onto the
-    // {customerId} path variable's UUID type and threw that unmapped.
+    // Same root cause as the malformed-JSON test: Jackson can't convert the string "not-a-uuid"
+    // into customerId's UUID type while deserializing the body, throwing a
+    // HttpMessageNotReadableException that GlobalExceptionHandler maps to 400.
     @Test
-    void decideKyc_returns400VALIDATION_FAILED_whenCustomerIdPathVariableIsNotAUuid() {
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/not-a-uuid/kyc-decision")
+    void decideKyc_returns400VALIDATION_FAILED_whenCustomerIdIsNotAUuid() {
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"kycStatus":"VERIFIED"}""")
+                        {"customerId":"not-a-uuid","kycStatus":"VERIFIED"}""")
                 .exchange())
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("VALIDATION_FAILED");
@@ -210,10 +211,10 @@ class CustomerControllerTest {
     // into the KycStatus enum, throwing a HttpMessageNotReadableException that's now handled too.
     @Test
     void decideKyc_returns400VALIDATION_FAILED_whenKycStatusIsNotARecognizedEnumValue() {
-        assertThat(mockMvcTester.post().uri("/api/v1/customers/{id}/kyc-decision", UUID.randomUUID())
+        assertThat(mockMvcTester.post().uri("/api/v1/customers/kyc-decision")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"kycStatus":"NOT_A_STATUS"}""")
+                        {"customerId":"%s","kycStatus":"NOT_A_STATUS"}""".formatted(UUID.randomUUID()))
                 .exchange())
                 .hasStatus(400)
                 .bodyJson().extractingPath("$.errorCode").isEqualTo("VALIDATION_FAILED");
